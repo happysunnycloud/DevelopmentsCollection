@@ -544,17 +544,6 @@ end;
 procedure TThreadExt.TerminatedSet;
 begin
   inherited;
-
-//  FCriticalSection.Enter;
-//  try
-//    if Assigned(FOnSetTerminate) then
-//      FOnSetTerminate(Self);
-//
-//    if Assigned(FOnSetTerminateProcRef) then
-//      FOnSetTerminateProcRef();
-//  finally
-//    FCriticalSection.Leave;
-//  end;
 end;
 
 procedure TThreadExt.SetOnTerminate(const AOnTerminate: TNotifyEvent);

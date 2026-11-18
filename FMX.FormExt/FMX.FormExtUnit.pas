@@ -782,6 +782,7 @@ procedure TFormExt.Rollup;
 begin
   ShowWindow(ApplicationHwnd, SW_SHOW);
   Self.Show;
+  SetForegroundWindow(ApplicationHwnd);
 end;
 
 procedure TFormExt.Rolldown;

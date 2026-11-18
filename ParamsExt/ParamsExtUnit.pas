@@ -172,14 +172,14 @@ type
     procedure SetNewLength(const ANewLength: Word);
     procedure Clear; virtual;
     procedure Add(const AValue: Variant; const AIdent: String = ''); overload; virtual;
-    procedure Add(const AValue: Pointer; const AIdent: String = ''); overload; virtual;
+    procedure AddAsRef(const AValue: Pointer; const AIdent: String = ''); overload; virtual;
 
     procedure AddAsType(
       const AValue: Variant;
       const AVarType: TVarType;
       const AIdent: String = '');
 
-    // ***** Оставляем для обратной совместимости ***** //
+    // Испльзуется для обратной совместимости
     property  AsInt64    [const AIndex: Word]: Int64      read GetAsInt64;
     property  AsString   [const AIndex: Word]: String     read GetAsString;
     property  AsTime     [const AIndex: Word]: TTime      read GetAsTime;
@@ -230,7 +230,6 @@ type
 
     function  IfAsVariantByIdent   (const AIdent: String; const ADefVal: Variant):   Variant;
     function  IfAsTVarTypeByIdent  (const AIdent: String; const ADefVal: TVarType):  TVarType;
-    // ***** Оставляем для обратной совместимости ***** //
 
     function  Exists(const AIdent: String):  Boolean;
 
@@ -260,6 +259,12 @@ type
       var AParamRecord: TParamRecord;
       const AParamIdent: String): Boolean;
 
+    // Использует для передачи ссылок
+    procedure GetAsRef(
+      var AVal: Pointer;
+      const AParamIdent: String);
+
+    // Используем для простых типов
     procedure Get<T>(
       var AVal: T;
       const AParamIndex: Integer); overload;
@@ -431,6 +436,7 @@ type
     class function IsTListType(const AFieldTypeName: TSymbolName): Boolean;
     class function IsComplexListType(const AFieldTypeName: TSymbolName): Boolean;
     class function GetClassName(const AFieldTypeName: String): String;
+    class function GetTypeName(ATypeInfo: PTypeInfo): TSymbolName;
 
     class procedure ParamsFromList(
       const AParams: TParamsExt;
@@ -1094,7 +1100,7 @@ begin
   FParams.Add(Param);
 end;
 
-procedure TParamsExt.Add(const AValue: Pointer; const AIdent: String = '');
+procedure TParamsExt.AddAsRef(const AValue: Pointer; const AIdent: String = '');
 var
   Param: TParamRecord;
   Value: Variant;
@@ -1284,6 +1290,26 @@ begin
   AParamRecord.Ident := Params[i].Ident;
 
   Result := true;
+end;
+
+procedure TParamsExt.GetAsRef(
+  var AVal: Pointer;
+  const AParamIdent: String);
+const
+  METHOD = 'GetAsRef';
+var
+  i: Integer;
+  Val: Variant;
+  VT: TVarType;
+begin
+  i := IndexBy(AParamIdent);
+  CheckIndex(METHOD, i);
+
+  Val := Params[i].v;
+  VT := VarType(Val);
+  TTypesManager.CheckType<Pointer>(VT);
+
+  AVal := TVarData(FParams[i].v).VPointer;
 end;
 
 procedure TParamsExt.Get<T>(
@@ -2053,6 +2079,8 @@ end;
 class function TTypesManager.TypeToVarType<T>: TVarType;
 const
   METHOD = 'TypeToVarType';
+var
+  TypeName: TSymbolName;
 begin
   if TypeInfo(T) = TypeInfo(Byte) then
     Result := varByte
@@ -2080,9 +2108,9 @@ begin
   else
   if TypeInfo(T) = TypeInfo(String) then
     Result := varUString
-  else
-  if TypeInfo(T) = TypeInfo(Pointer) then
-    Result := varByRef
+//  else
+//  if TypeInfo(T) = TypeInfo(Pointer) then
+//    Result := varByRef
   else
   if TypeInfo(T) = TypeInfo(Currency) then
     Result := varCurrency
@@ -2093,7 +2121,11 @@ begin
   if TypeInfo(T) = TypeInfo(TDateTime) then
     Result := varDate
   else
-    raise Exception.CreateFmt('%s.%s: Unknown type', [CLASS_NAME, METHOD]);
+  begin
+    TypeName := TTypesManager.GetTypeName(TypeInfo(T));
+    raise Exception.CreateFmt('%s.%s: Unknown type name "%s"', [
+      CLASS_NAME, METHOD, TypeName]);
+  end;
 end;
 
 class function TTypesManager.VarTypeToType(
@@ -2150,6 +2182,14 @@ begin
   FinishPos := Pos('>', AFieldTypeName, StartPos);
 
   Result := Copy(AFieldTypeName, StartPos, FinishPos - StartPos);
+end;
+
+class function TTypesManager.GetTypeName(ATypeInfo: PTypeInfo): TSymbolName;
+begin
+  if ATypeInfo <> nil then
+    Result := ATypeInfo.Name
+  else
+    Result := 'Unknown';
 end;
 
 class procedure TTypesManager.ParamsFromList(
