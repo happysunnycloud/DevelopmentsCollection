@@ -1300,15 +1300,11 @@ const
 var
   i: Integer;
   Val: Variant;
-  VT: TVarType;
 begin
   i := IndexBy(AParamIdent);
   CheckIndex(METHOD, i);
 
   Val := Params[i].v;
-  VT := VarType(Val);
-  TTypesManager.CheckType<Pointer>(VT);
-
   AVal := TVarData(FParams[i].v).VPointer;
 end;
 
@@ -2108,9 +2104,10 @@ begin
   else
   if TypeInfo(T) = TypeInfo(String) then
     Result := varUString
-//  else
-//  if TypeInfo(T) = TypeInfo(Pointer) then
-//    Result := varByRef
+  // Со ссылками работаем через AddAsRef и GetAsRef
+  //  else
+  //  if TypeInfo(T) = TypeInfo(Pointer) then
+  //    Result := varByRef
   else
   if TypeInfo(T) = TypeInfo(Currency) then
     Result := varCurrency
