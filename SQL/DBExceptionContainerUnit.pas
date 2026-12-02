@@ -93,6 +93,8 @@ begin
 //  FMessage := AMessage;
 
   Message := AMessage;
+
+  raise Exception.CreateFmt('%s -> %s', [FMethodName, Message]);
 end;
 
 constructor TDBExceptionContainer.Create(

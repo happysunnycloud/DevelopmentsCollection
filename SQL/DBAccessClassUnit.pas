@@ -93,6 +93,7 @@ begin
 
   InParams := TParamsExt.Create;
   OutParams := TParamsExt.Create;
+  OutParams.AllowIdentDuplicates := true;
   try
     InParams.CopyFrom(AInParams);
 
