@@ -116,6 +116,7 @@ begin
 
     InParams := TParamsExt.Create;
     OutParams := TParamsExt.Create;
+    OutParams.AllowIdentDuplicates := true;
     try
       if Assigned(AInParams) then
         InParams.CopyFrom(AInParams);

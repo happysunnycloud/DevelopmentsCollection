@@ -50,7 +50,7 @@ uses
   , System.Generics.Collections
   , FireDAC.Stan.Error
   , FireDAC.Phys.SQLiteWrapper
-  , ExceptionContainerUnit
+  , DBExceptionContainerUnit
   ;
 
 // Возможно стоит перенести в SQLiteHelpmateUnit
