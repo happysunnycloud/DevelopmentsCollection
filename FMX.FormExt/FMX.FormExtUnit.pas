@@ -16,8 +16,8 @@ uses
   , ThreadFactoryUnit
   , FMX.Theme
   , System.Generics.Collections
-  {$IFDEF MSWINDOWS}
   , System.Types
+  {$IFDEF MSWINDOWS}
   , FMX.Types
   , FMX.TrayIcon.Win
   , BorderFrameUnit
@@ -161,11 +161,14 @@ type
     FScreenScale: Single;
 
     FSaveFormStateFlag: Boolean;
-
-    {$IFDEF MSWINDOWS}
+  strict private
     FOnFirstTimePaintProcRef: TFirstTimePaintProcRef;
     FIsFirstTimePaintDone: Boolean;
 
+    procedure SetOnFirstTimePaintProcRef(
+      const AOnFirstTimePaintProcRef: TFirstTimePaintProcRef);
+  strict private
+    {$IFDEF MSWINDOWS}
     FBorderFrame: TBorderFrame;
 
     FTrayIcon: TCustomTrayIcon;
@@ -177,9 +180,6 @@ type
     FOnFormStateLoadedProc: TProc<TFormExt>;
 
     procedure CreateTrayIcon;
-
-    procedure SetOnFirstTimePaintProcRef(
-      const AOnFirstTimePaintProcRef: TFirstTimePaintProcRef);
 
     function GetTrayIconVisible: Boolean;
     procedure SetTrayIconVisible(const ATrayIconVisible: Boolean);
@@ -224,8 +224,8 @@ type
   protected
     {$IFDEF MSWINDOWS}
     procedure Resize; override;
-    procedure DoPaint(const Canvas: TCanvas; const ARect: TRectF); override;
     {$ENDIF}
+    procedure DoPaint(const Canvas: TCanvas; const ARect: TRectF); override;
   public
     procedure Init(const AOwner: TComponent; const ACreateNew: Boolean);
     constructor Create(AOwner: TComponent); override;
@@ -241,9 +241,10 @@ type
     property ToDoClose: Boolean read FToDoClose write FToDoClose;
     property Theme: TTheme read FTheme;
     property ScreenScale: Single read FScreenScale;
-    {$IFDEF MSWINDOWS}
+
     property OnFirstTimePaintProcRef: TFirstTimePaintProcRef
       read FOnFirstTimePaintProcRef write SetOnFirstTimePaintProcRef;
+    {$IFDEF MSWINDOWS}
 
     // Флаг SaveFormStateFlag позволяет не сохранять состояние формы
     // При создании формы, если ее настройки не найдены во внешнем файле,
@@ -589,47 +590,11 @@ begin
   inherited;
 end;
 
-{$IFDEF MSWINDOWS}
-procedure TFormExt.CreateTrayIcon;
-begin
-  FTrayIcon := TCustomTrayIcon.Create(Self);
-  FTrayIcon.Hint := Caption;
-  FTrayIcon.OnMouseDown := InnerTrayIconMouseDown;
-  FTrayIcon.Visible := false;
-  FTrayIconMouseRightButtonDown := nil;
-  FTrayIconMouseLeftButtonDown := nil;
-end;
-
 procedure TFormExt.SetOnFirstTimePaintProcRef(
   const AOnFirstTimePaintProcRef: TFirstTimePaintProcRef);
 begin
   FOnFirstTimePaintProcRef := AOnFirstTimePaintProcRef;
   FIsFirstTimePaintDone := false;
-end;
-
-function TFormExt.GetTrayIconVisible: Boolean;
-begin
-  Result := false;
-
-  if not Assigned(FTrayIcon) then
-    Exit;
-
-  Result := FTrayIcon.Visible;
-end;
-
-procedure TFormExt.SetTrayIconVisible(const ATrayIconVisible: Boolean);
-begin
-  if not Assigned(FTrayIcon) then
-    Exit;
-
-  FTrayIcon.Visible := ATrayIconVisible;
-end;
-
-procedure TFormExt.Resize;
-begin
-  inherited;
-
-  FBorderFrame.FormResized;
 end;
 
 procedure TFormExt.DoPaint;
@@ -649,6 +614,42 @@ begin
       end);
 
   FIsFirstTimePaintDone := true;
+end;
+
+{$IFDEF MSWINDOWS}
+procedure TFormExt.Resize;
+begin
+  inherited;
+
+  FBorderFrame.FormResized;
+end;
+
+procedure TFormExt.CreateTrayIcon;
+begin
+  FTrayIcon := TCustomTrayIcon.Create(Self);
+  FTrayIcon.Hint := Caption;
+  FTrayIcon.OnMouseDown := InnerTrayIconMouseDown;
+  FTrayIcon.Visible := false;
+  FTrayIconMouseRightButtonDown := nil;
+  FTrayIconMouseLeftButtonDown := nil;
+end;
+
+function TFormExt.GetTrayIconVisible: Boolean;
+begin
+  Result := false;
+
+  if not Assigned(FTrayIcon) then
+    Exit;
+
+  Result := FTrayIcon.Visible;
+end;
+
+procedure TFormExt.SetTrayIconVisible(const ATrayIconVisible: Boolean);
+begin
+  if not Assigned(FTrayIcon) then
+    Exit;
+
+  FTrayIcon.Visible := ATrayIconVisible;
 end;
 
 procedure TFormExt.OnBorderFrameMaxupButtonClickHandler;
