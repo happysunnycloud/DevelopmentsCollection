@@ -18,7 +18,6 @@ uses
   Androidapi.JNI.GraphicsContentViewText,
   Androidapi.JNI.Os;
 
-
 { TAndroidDisplayTools }
 
 class procedure TAndroidDisplayTools.EnableDisplayCutout;

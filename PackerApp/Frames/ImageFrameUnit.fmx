@@ -10,23 +10,60 @@ inherited ImageFrame: TImageFrame
     inherited CloseButton: TButton
       OnClick = CloseButtonClick
     end
+    object JPGRadioButton: TRadioButton
+      Align = Right
+      Position.X = 861.000000000000000000
+      Size.Width = 61.000000000000000000
+      Size.Height = 30.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 4
+      Text = 'JPG'
+    end
+    object PNGRadioButton: TRadioButton
+      Align = Right
+      IsChecked = True
+      Position.X = 810.000000000000000000
+      Size.Width = 51.000000000000000000
+      Size.Height = 30.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 3
+      Text = 'PNG'
+    end
+    object AllRadioButton: TRadioButton
+      Align = Right
+      Position.X = 922.000000000000000000
+      Size.Width = 47.000000000000000000
+      Size.Height = 30.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 6
+      Text = 'All'
+    end
+    object ExtentionLabel: TLabel
+      Align = Right
+      Position.X = 690.000000000000000000
+      Size.Width = 120.000000000000000000
+      Size.Height = 30.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Pack by extention:'
+      TabOrder = 7
+    end
   end
   inherited ContentContainerLayout: TLayout
     Size.Width = 969.000000000000000000
     Size.Height = 515.000000000000000000
     inherited ScrollBox: TScrollBox
-      Size.Height = 468.000000000000000000
+      Size.Height = 441.000000000000000000
       Viewport.Width = 326.000000000000000000
-      Viewport.Height = 468.000000000000000000
+      Viewport.Height = 441.000000000000000000
     end
     inherited ContentLayout: TLayout
       Size.Width = 603.000000000000000000
-      Size.Height = 468.000000000000000000
+      Size.Height = 441.000000000000000000
       object ImageBackgroundRectangle: TRectangle
         Align = Contents
         Fill.Color = claBlack
         Size.Width = 603.000000000000000000
-        Size.Height = 468.000000000000000000
+        Size.Height = 441.000000000000000000
         Size.PlatformDefault = False
         Stroke.Thickness = 0.000000000000000000
       end
@@ -41,12 +78,16 @@ inherited ImageFrame: TImageFrame
         Margins.Right = 10.000000000000000000
         Margins.Bottom = 10.000000000000000000
         Size.Width = 583.000000000000000000
-        Size.Height = 448.000000000000000000
+        Size.Height = 421.000000000000000000
         Size.PlatformDefault = False
       end
     end
     inherited FileLabel: TLabel
       Size.Width = 949.000000000000000000
+    end
+    inherited FrameKindLabel: TLabel
+      Size.Width = 949.000000000000000000
+      Text = 'Image'
     end
   end
   inherited FileContentVersionLabel: TLabel

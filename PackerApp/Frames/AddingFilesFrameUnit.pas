@@ -63,6 +63,7 @@ uses
   , ParamsExtractorUnit
   , ParamsExtUnit
   , GuideFormUnit
+  , FMX.ControlDecorator
   ;
 
 procedure TAddingFilesFrame.BackButtonClick(Sender: TObject);
@@ -92,6 +93,24 @@ begin
   inherited;
 
   FLabelOnClickHandlerProcRef := OuterOnClickHandler;
+
+  // Откладываем выполнение, так как на момент вызова Create
+  // так как стили еще не созданы и
+  // Background := FOwner.FindStyleResource('background');
+  // выдаст nil
+  TThread.ForceQueue(nil,
+    procedure
+    var
+      ButtonDecorator: TControlDecorator;
+      Button: TButton;
+    begin
+      for Button in [PackButton, OpenButton, CloseButton, BackButton] do
+      begin
+        ButtonDecorator := TControlDecorator.Decorate(Button);
+        ButtonDecorator.NormalBackgroundColor := $FF00C466;
+        ButtonDecorator.FocusedBackgroundColor := $FF00AD5A;
+      end;
+    end);
 end;
 
 destructor TAddingFilesFrame.Destroy;

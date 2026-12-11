@@ -53,6 +53,7 @@ implementation
 
 uses
     BaseFrameUnit
+  , FMX.ControlDecorator
   ;
 
 function TMainForm.GetAppMode: TAppMode;
@@ -67,6 +68,9 @@ begin
 end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
+var
+  ButtonDecorator: TControlDecorator;
+  Button: TButton;
 begin
   ReportMemoryLeaksOnShutdown := true;
 
@@ -92,6 +96,13 @@ begin
   FAddingFilesFrame.Parent := FrameLayout;
   FAddingFilesFrame.Visible := false;
   FAddingFilesFrame.Align := TAlignLayout.Client;
+
+  for Button in [ImagesButton, TextsButton, ParamsButton, AddingButton] do
+  begin
+    ButtonDecorator := TControlDecorator.Decorate(Button);
+    ButtonDecorator.NormalBackgroundColor := $FF00C466;
+    ButtonDecorator.FocusedBackgroundColor := $FF00AD5A;
+  end;
 end;
 
 procedure TMainForm.ImagesButtonClick(Sender: TObject);

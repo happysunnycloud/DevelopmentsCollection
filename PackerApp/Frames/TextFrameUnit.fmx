@@ -7,7 +7,7 @@ inherited TextFrame: TTextFrame
   inherited ContentContainerLayout: TLayout
     inherited ScrollBox: TScrollBox
       Viewport.Width = 326.000000000000000000
-      Viewport.Height = 465.000000000000000000
+      Viewport.Height = 438.000000000000000000
     end
     inherited ContentLayout: TLayout
       object Memo: TMemo
@@ -19,12 +19,15 @@ inherited TextFrame: TTextFrame
         Margins.Right = 10.000000000000000000
         Margins.Bottom = 10.000000000000000000
         Size.Width = 579.000000000000000000
-        Size.Height = 445.000000000000000000
+        Size.Height = 418.000000000000000000
         Size.PlatformDefault = False
         TabOrder = 0
         Viewport.Width = 579.000000000000000000
-        Viewport.Height = 445.000000000000000000
+        Viewport.Height = 418.000000000000000000
       end
+    end
+    inherited FrameKindLabel: TLabel
+      Text = 'Text'
     end
   end
 end

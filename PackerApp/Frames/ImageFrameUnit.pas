@@ -19,6 +19,10 @@ type
   TImageFrame = class(TBaseFrame)
     Image: TImage;
     ImageBackgroundRectangle: TRectangle;
+    JPGRadioButton: TRadioButton;
+    PNGRadioButton: TRadioButton;
+    AllRadioButton: TRadioButton;
+    ExtentionLabel: TLabel;
     procedure CloseButtonClick(Sender: TObject);
   private
   protected
@@ -29,6 +33,7 @@ type
     function GetContentVersion: TBinFileVer; override; final;
     function GetFileExt: String; override; final;
   public
+    constructor Create(AOwner: TComponent); reintroduce;
   end;
 
 var
@@ -40,7 +45,31 @@ implementation
 
 uses
     FMX.ImageExtractorUnit
+  , FMX.ControlDecorator
   ;
+
+constructor TImageFrame.Create(AOwner: TComponent);
+begin
+  inherited;
+
+  // Откладываем выполнение, так как на момент вызова Create
+  // так как стили еще не созданы и
+  // Background := FOwner.FindStyleResource('background');
+  // выдаст nil
+  TThread.ForceQueue(nil,
+    procedure
+    var
+      ButtonDecorator: TControlDecorator;
+      Button: TButton;
+    begin
+      for Button in [PackButton, OpenButton, CloseButton] do
+      begin
+        ButtonDecorator := TControlDecorator.Decorate(Button);
+        ButtonDecorator.NormalBackgroundColor := $FF00C466;
+        ButtonDecorator.FocusedBackgroundColor := $FF00AD5A;
+      end;
+    end);
+end;
 
 procedure TImageFrame.CloseButtonClick(Sender: TObject);
 begin
@@ -68,7 +97,7 @@ end;
 
 function TImageFrame.GetContentSignature: TBinFileSign;
 begin
-  Result := PNG_FILE_CONTENT_SIGNATURE;
+  Result := IMG_FILE_CONTENT_SIGNATURE;
 end;
 
 function TImageFrame.GetContentVersion: TBinFileVer;
@@ -78,7 +107,14 @@ end;
 
 function TImageFrame.GetFileExt: String;
 begin
-  Result := 'png';
+  if PNGRadioButton.IsChecked then
+    Result := 'png'
+  else
+  if JPGRadioButton.IsChecked then
+    Result := 'jpg'
+  else
+  if AllRadioButton.IsChecked then
+    Result := '*';
 end;
 
 end.

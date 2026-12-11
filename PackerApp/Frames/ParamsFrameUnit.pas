@@ -15,13 +15,15 @@ type
     procedure CloseButtonClick(Sender: TObject);
   private
     { Private declarations }
-  public
+  protected
     procedure ExtractContent(const AFileName: String); override; final;
     procedure LabelOnClickHandler(Sender: TObject); override; final;
 
     function GetContentSignature: TBinFileSign; override; final;
     function GetContentVersion: TBinFileVer; override; final;
     function GetFileExt: String; override; final;
+  public
+    constructor Create(AOwner: TComponent); reintroduce;
   end;
 
 var
@@ -33,7 +35,31 @@ implementation
 
 uses
     ParamsExtUnit
+  , FMX.ControlDecorator
   ;
+
+constructor TParamsFrame.Create(AOwner: TComponent);
+begin
+  inherited;
+
+  // Откладываем выполнение, так как на момент вызова Create
+  // так как стили еще не созданы и
+  // Background := FOwner.FindStyleResource('background');
+  // выдаст nil
+  TThread.ForceQueue(nil,
+    procedure
+    var
+      ButtonDecorator: TControlDecorator;
+      Button: TButton;
+    begin
+      for Button in [PackButton, OpenButton, CloseButton] do
+      begin
+        ButtonDecorator := TControlDecorator.Decorate(Button);
+        ButtonDecorator.NormalBackgroundColor := $FF00C466;
+        ButtonDecorator.FocusedBackgroundColor := $FF00AD5A;
+      end;
+    end);
+end;
 
 procedure TParamsFrame.CloseButtonClick(Sender: TObject);
 begin

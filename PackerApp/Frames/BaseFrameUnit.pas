@@ -21,6 +21,7 @@ type
     ContentLayout: TLayout;
     FileLabel: TLabel;
     CloseButton: TButton;
+    FrameKindLabel: TLabel;
     procedure PackButtonClick(Sender: TObject);
     procedure OpenButtonClick(Sender: TObject);
   private

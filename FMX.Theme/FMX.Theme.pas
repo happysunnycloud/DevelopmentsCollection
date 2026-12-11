@@ -22,12 +22,15 @@ uses
   , FMX.ControlToolsUnit
   , FMX.Theme.Types
   , ParamsExtUnit
+  , FMX.ControlDecorator
   ;
 
 const
   DEFAUL_FONT_FAMILY = '(Default)';
 
 type
+  TControlDecorator = FMX.ControlDecorator.TControlDecorator;
+
   TCustomTextSettings = class;
   TCommonSettings = class;
   TItemSettings = class;
@@ -387,9 +390,9 @@ type
   public
     // Методы добавления свойст для применения настроек Темы
     // Метод декорирования стандартной кнопки
-    procedure DecorateButton(const AButton: TButton);
+    function DecorateButton(const AButton: TButton): TControlDecorator;
     // Метод декорирования стандартного поля ввода
-    procedure DecorateEdit(const AEdit: TEdit);
+    function DecorateEdit(const AEdit: TEdit): TControlDecorator;
   public
     property DarkBackgroundColor: TAlphaColor
       read FDarkBackgroundColor write FDarkBackgroundColor;
@@ -420,7 +423,6 @@ uses
   , FMX.Styles
   , FMX.FormExtUnit
   , FMX.Controls.Presentation
-  , FMX.ControlDecorator
   ;
 
 var
@@ -1433,14 +1435,14 @@ begin
   end;
 end;
 
-procedure TTheme.DecorateButton(const AButton: TButton);
+function TTheme.DecorateButton(const AButton: TButton): TControlDecorator;
 begin
-  TControlDecorator.Decorate(AButton);
+  Result := TControlDecorator.Decorate(AButton);
 end;
 
-procedure TTheme.DecorateEdit(const AEdit: TEdit);
+function TTheme.DecorateEdit(const AEdit: TEdit): TControlDecorator;
 begin
-  TControlDecorator.Decorate(AEdit);
+  Result := TControlDecorator.Decorate(AEdit);
 end;
 
 initialization

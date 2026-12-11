@@ -36,10 +36,10 @@ const
   // Файл хранения параметров класса TTheme
   THEME_FILE_SIGNATURE: TBinFileSign = 'THEMEFILE';
 
-  // Пак-файл с png
-  PNG_FILE_CONTENT_SIGNATURE: TBinFileSign = 'PNGPACK';
-  // Пак-файл с SQL запросами
-  SQL_FILE_CONTENT_SIGNATURE: TBinFileSign = 'SQLPACK';
+  // Пак-файл с img - картинки
+  IMG_FILE_CONTENT_SIGNATURE: TBinFileSign = 'IMGPACK';
+  // Пак-файл с txt - обычный текст
+  TXT_FILE_CONTENT_SIGNATURE: TBinFileSign = 'TXTPACK';
   // Пак-файл с пак-файлами
   ADD_FILE_CONTENT_SIGNATURE: TBinFileSign = 'ADDPACK';
 
@@ -68,8 +68,8 @@ begin
     String(PACK_FILE_SIGNATURE),
     String(PARAMS_FILE_SIGNATURE),
     String(THEME_FILE_SIGNATURE),
-    String(PNG_FILE_CONTENT_SIGNATURE),
-    String(SQL_FILE_CONTENT_SIGNATURE),
+    String(IMG_FILE_CONTENT_SIGNATURE),
+    String(TXT_FILE_CONTENT_SIGNATURE),
     String(ADD_FILE_CONTENT_SIGNATURE)
     ]) then
   begin

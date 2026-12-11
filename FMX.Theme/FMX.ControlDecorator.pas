@@ -53,7 +53,7 @@ type
     procedure SetNormalFrameColor(const ANormalFrameColor: TAlphaColor);
     procedure SetFocusedFrameColor(const AFocusedFrameColor: TAlphaColor);
   public
-    class procedure Decorate(const AControl: TPresentedControl);
+    class function Decorate(const AControl: TPresentedControl): TControlDecorator;
     class function GetDecorator(const AControl: TPresentedControl): TControlDecorator;
     class procedure TryGetDecorator(
       const AControl: TPresentedControl; var ADecorator: TControlDecorator);
@@ -82,7 +82,8 @@ uses
 
 { TControlDecorator }
 
-class procedure TControlDecorator.Decorate(const AControl: TPresentedControl);
+class function TControlDecorator.Decorate(
+  const AControl: TPresentedControl): TControlDecorator;
 var
   Decorator: TControlDecorator;
 begin
@@ -91,10 +92,12 @@ begin
 
   TryGetDecorator(AControl, Decorator);
   if Assigned(Decorator) then
-    Exit;
+    Exit(Decorator);
 
   Decorator := TControlDecorator.Create(AControl);
   AControl.AddObject(Decorator);
+
+  Result := Decorator;
 end;
 
 class function TControlDecorator.GetDecorator(
