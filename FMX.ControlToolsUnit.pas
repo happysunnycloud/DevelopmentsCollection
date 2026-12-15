@@ -1,4 +1,5 @@
 ﻿// Берем этот модуль за основу для работы с контролами
+
 unit FMX.ControlToolsUnit;
 
 interface
@@ -192,13 +193,25 @@ type
 
   TScrollBoxHelper = class helper for TScrollBox
   public
+    // Проход только по верхнему уровню
+    // Используется свойство TSscrollBox.Contents
     procedure ContentControlsEnumerator(
       const AEnumDirection: TEnumDirection;
       const AControlEnumeratorCallbackProc:
-        TControlEnumeratorCallbackProc);
+        TControlEnumeratorCallbackProc); overload;
+    // Проход только по верхнему уровню
+    // Используется свойство TSscrollBox.Contents
+    procedure ContentControlsEnumerator(
+      const AEnumDirection: TEnumDirection;
+      const AControlEnumeratorCallbackProc:
+        TBreakingControlEnumeratorCallbackProc); overload;
+    // Проход по всем контролам, включая вложенность
+    // TSscrollBox должен быть Owner для вложенного контрола
     procedure ControlsEnumerator(
       const AControlEnumeratorCallbackProc:
         TControlEnumeratorCallbackProc); overload;
+    // Проход по всем контролам, включая вложенность
+    // TSscrollBox должен быть Owner для вложенного контрола
     procedure ControlsEnumerator(
       const ABreakingControlEnumeratorCallbackProc:
         TBreakingControlEnumeratorCallbackProc); overload;
@@ -290,6 +303,46 @@ begin
       Control := Content.Controls[i];
 
       AControlEnumeratorCallbackProc(Control);
+    end;
+  end;
+end;
+
+procedure TScrollBoxHelper.ContentControlsEnumerator(
+  const AEnumDirection: TEnumDirection;
+  const AControlEnumeratorCallbackProc:
+    TBreakingControlEnumeratorCallbackProc);
+var
+  i: Integer;
+  Control: TControl;
+  _Break: Boolean;
+begin
+  if AEnumDirection = edForward then
+  begin
+    i := 0;
+    while i < Content.ControlsCount do
+    begin
+      Control := Content.Controls[i];
+
+      AControlEnumeratorCallbackProc(Control, _Break);
+      if _Break then
+        Exit;
+
+      Inc(i);
+    end;
+  end
+  else
+  if AEnumDirection = edBackward then
+  begin
+    i := Content.ControlsCount;
+    while i > 0 do
+    begin
+      Dec(i);
+
+      Control := Content.Controls[i];
+
+      AControlEnumeratorCallbackProc(Control, _Break);
+      if _Break then
+        Exit;
     end;
   end;
 end;
