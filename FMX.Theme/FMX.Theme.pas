@@ -23,13 +23,15 @@ uses
   , FMX.Theme.Types
   , ParamsExtUnit
   , FMX.ControlDecorator
+  , FMX.ButtonDecorator
+  , FMX.EditDecorator
   ;
 
 const
   DEFAUL_FONT_FAMILY = '(Default)';
 
 type
-  TControlDecorator = FMX.ControlDecorator.TControlDecorator;
+  TButtonDecorator = FMX.ButtonDecorator.TButtonDecorator;
 
   TCustomTextSettings = class;
   TCommonSettings = class;
@@ -390,9 +392,9 @@ type
   public
     // Методы добавления свойст для применения настроек Темы
     // Метод декорирования стандартной кнопки
-    function DecorateButton(const AButton: TButton): TControlDecorator;
+    function DecorateButton(const AButton: TButton): TButtonDecorator;
     // Метод декорирования стандартного поля ввода
-    function DecorateEdit(const AEdit: TEdit): TControlDecorator;
+    function DecorateEdit(const AEdit: TEdit): TEditDecorator;
   public
     property DarkBackgroundColor: TAlphaColor
       read FDarkBackgroundColor write FDarkBackgroundColor;
@@ -1133,7 +1135,7 @@ end;
 procedure TControlSettings.Apply;
 var
   Control: TControl;
-  PresentedControl: TPresentedControl;
+  StyledControl: TStyledControl;
   Decorator: TControlDecorator;
 begin
   if not Assigned(FContainer) then
@@ -1146,10 +1148,10 @@ begin
 
   for Control in FControlsCollection do
   begin
-    if Control is TPresentedControl then
+    if Control is TStyledControl then
     begin
-      PresentedControl := TPresentedControl(Control);
-      TControlDecorator.TryGetDecorator(PresentedControl, Decorator);
+      StyledControl := TStyledControl(Control);
+      TControlDecorator.TryGetDecorator(StyledControl, Decorator);
       if Assigned(Decorator) then
       begin
         Decorator.NormalBackgroundColor := FNormalBackgroundColor;
@@ -1157,7 +1159,7 @@ begin
         Decorator.NormalFrameColor := FNormalFrameColor;
         Decorator.FocusedFrameColor := FFocusedFrameColor;
 
-        CustomTextSettings.ApplyTo(PresentedControl);
+        CustomTextSettings.ApplyTo(StyledControl);
       end;
     end;
   end;
@@ -1435,14 +1437,14 @@ begin
   end;
 end;
 
-function TTheme.DecorateButton(const AButton: TButton): TControlDecorator;
+function TTheme.DecorateButton(const AButton: TButton): TButtonDecorator;
 begin
-  Result := TControlDecorator.Decorate(AButton);
+  Result := TButtonDecorator.Decorate(AButton);
 end;
 
-function TTheme.DecorateEdit(const AEdit: TEdit): TControlDecorator;
+function TTheme.DecorateEdit(const AEdit: TEdit): TEditDecorator;
 begin
-  Result := TControlDecorator.Decorate(AEdit);
+  Result := TEditDecorator.Decorate(AEdit);
 end;
 
 initialization

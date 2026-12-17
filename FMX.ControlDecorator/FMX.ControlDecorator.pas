@@ -9,6 +9,7 @@ uses
   , FMX.Types
   , FMX.StdCtrls
   , FMX.Controls.Presentation
+  , FMX.Controls
   ;
 
 const
@@ -21,15 +22,18 @@ const
   FOCUSED_FOCUS_FRAME_THINCKNESS = 2;
 
 type
+  TFindStyleRootDirection = (fsdForward, fsdBackward);
+
   /// <summary>
   ///   Класс - обертка над контролом,
-  ///   добавляет Background и свойства для его изменения
+  ///   добавляет Background и свойства для его изменения.
   ///   На текущий момент используется для декорирования
   ///   TButton, TEdit
   /// </summary>
   TControlDecorator = class (TFmxObject)
   strict private
-    FOwner: TPresentedControl;
+    FOwner: TStyledControl;
+    FBackgroundStyleObject: TFmxObject;
     FBackgroundRectangle: TRectangle;
 
     FNormalBackgroundColor: TAlphaColor;
@@ -52,14 +56,20 @@ type
     procedure SetFocusedBackgroundColor(const AFocusedBackgroundColor: TAlphaColor);
     procedure SetNormalFrameColor(const ANormalFrameColor: TAlphaColor);
     procedure SetFocusedFrameColor(const AFocusedFrameColor: TAlphaColor);
+
+    procedure SetRoundXRadius(const AXRadius: Single);
+    procedure SetRoundYRadius(const AYRadius: Single);
+  protected
+    property BackgroundStyleObject: TFmxObject read FBackgroundStyleObject;
   public
-    class function Decorate(const AControl: TPresentedControl): TControlDecorator;
-    class function GetDecorator(const AControl: TPresentedControl): TControlDecorator;
+    class function Decorate(const AControl: TStyledControl): TControlDecorator;
+    class function GetDecorator(const AControl: TStyledControl): TControlDecorator;
     class procedure TryGetDecorator(
-      const AControl: TPresentedControl; var ADecorator: TControlDecorator);
+      const AControl: TStyledControl; var ADecorator: TControlDecorator);
   public
     constructor Create(
-      const AOwner: TPresentedControl); reintroduce;
+      const AOwner: TStyledControl;
+      const AFindStyleRootDirection: TFindStyleRootDirection = fsdForward); reintroduce;
 
     property NormalBackgroundColor: TAlphaColor
       read FNormalBackgroundColor write SetNormalBackgroundColor;
@@ -69,6 +79,16 @@ type
       read FNormalFrameColor write SetNormalFrameColor;
     property FocusedFrameColor: TAlphaColor
       read FFocusedFrameColor write SetFocusedFrameColor;
+    property BackgroundRectangle: TRectangle read FBackgroundRectangle;
+
+    /// <summary>
+    ///   Закругление угла по X
+    /// </summary>
+    property RoundXRadius: Single write SetRoundXRadius;
+    /// <summary>
+    ///   Закругление угла по Y
+    /// </summary>
+    property RoundYRadius: Single write SetRoundYRadius;
 
     procedure Apply;
   end;
@@ -78,12 +98,15 @@ implementation
 uses
     System.SysUtils
   , FMX.Graphics
+  , FMX.Styles
+  , FMX.Styles.Objects
+  , FMX.ControlToolsUnit
   ;
 
 { TControlDecorator }
 
 class function TControlDecorator.Decorate(
-  const AControl: TPresentedControl): TControlDecorator;
+  const AControl: TStyledControl): TControlDecorator;
 var
   Decorator: TControlDecorator;
 begin
@@ -101,7 +124,7 @@ begin
 end;
 
 class function TControlDecorator.GetDecorator(
-  const AControl: TPresentedControl): TControlDecorator;
+  const AControl: TStyledControl): TControlDecorator;
 begin
   TryGetDecorator(AControl, Result);
 
@@ -110,7 +133,7 @@ begin
 end;
 
 class procedure TControlDecorator.TryGetDecorator(
-  const AControl: TPresentedControl; var ADecorator: TControlDecorator);
+  const AControl: TStyledControl; var ADecorator: TControlDecorator);
 var
   Child: TFmxObject;
 begin
@@ -207,10 +230,13 @@ begin
 end;
 
 constructor TControlDecorator.Create(
-  const AOwner: TPresentedControl);
+  const AOwner: TStyledControl;
+  const AFindStyleRootDirection: TFindStyleRootDirection = fsdForward);
 var
-  Background: TFmxObject;
+  StyleRoot: TFmxObject;
 begin
+  inherited Create(FOwner);
+
   FNormalBackgroundColor := NORMAL_BACKGOUND_COLOR;
   FFocusedBackgroundColor := FOCUSED_BACKGOUND_COLOR;
   FNormalFrameColor := NORMAL_FRAME_COLOR;
@@ -219,19 +245,50 @@ begin
   FOwner := AOwner;
   FOwner.ApplyStyleLookup;
 
-  Background := FOwner.FindStyleResource('background');
-  if not Assigned(Background) then
+  // Поиск фонового объекта в ресурсах применённого стиля.
+  FBackgroundStyleObject := FOwner.FindStyleResource('background');
+
+  if not Assigned(FBackgroundStyleObject) then
     raise Exception.Create('"Background" style not exists');
 
-  FBackgroundRectangle := TRectangle.Create(Background);
-  FBackgroundRectangle.Parent := Background;
+  if AFindStyleRootDirection = fsdForward then
+  begin
+    // Поиск корневого элемента применённого стиля.
+    // Предполагается, что корневой элемент стиля находится среди Children владельца.
+    // Проверяем наличие дочерних элементов и тип первого элемента.
+    StyleRoot := nil;
+    if (FOwner.ChildrenCount > 0) and
+       (FOwner.Children[0] is TControl)
+    then
+      StyleRoot := TControl(FOwner.Children[0]);
+  end
+  else
+  if AFindStyleRootDirection = fsdBackward then
+  begin
+    StyleRoot := FBackgroundStyleObject.Parent;
+  end
+  else
+    raise Exception.Create('Unknown find style root direction');
+
+  // Если корневой элемент стиля не найден, дальнейшая работа невозможна.
+  if not Assigned(StyleRoot) then
+    raise Exception.Create('Applied StyleRoot not found');
+
+  (FBackgroundStyleObject as TCustomStyleObject).Visible := False;
+
+//  (Background as TButtonStyleObject).FocusedLink.Clear;
+//  (Background as TButtonStyleObject).HotLink.Clear;
+//  (Background as TButtonStyleObject).NormalLink.Clear;
+//  (Background as TButtonStyleObject).PressedLink.Clear;
+
+  FBackgroundRectangle := TRectangle.Create(StyleRoot);
+  FBackgroundRectangle.Parent := StyleRoot;
   FBackgroundRectangle.StyleName := STYLE_NAME;
   FBackgroundRectangle.Align := TAlignLayout.Contents;
-  FBackgroundRectangle.Fill.Color := FNormalBackgroundColor;
-  FBackgroundRectangle.Visible := true;
-  FBackgroundRectangle.HitTest := false;
+  FBackgroundRectangle.Fill.Color := TAlphaColorRec.Black;
+  FBackgroundRectangle.HitTest := False;
   FBackgroundRectangle.Stroke.Kind := TBrushKind.Solid;
-  FBackgroundRectangle.Stroke.Thickness := 1;
+  FBackgroundRectangle.Stroke.Thickness := FOCUS_FRAME_THINCKNESS;
   FBackgroundRectangle.Stroke.Color := FNormalFrameColor;
   FBackgroundRectangle.SendToBack;
 
@@ -246,8 +303,47 @@ begin
   AOwner.OnMouseLeave := DoMouseLeave;
 
   AOwner.DisableFocusEffect := true;
+end;
 
-  inherited Create(FOwner);
+procedure TControlDecorator.SetRoundXRadius(const AXRadius: Single);
+begin
+  if AXRadius > 0 then
+  begin
+    FBackgroundRectangle.Corners := [
+      TCorner.TopLeft,
+      TCorner.TopRight,
+      TCorner.BottomLeft,
+      TCorner.BottomRight];
+    FBackgroundRectangle.XRadius := AXRadius;
+  end
+  else
+  begin
+    FBackgroundRectangle.Corners := [];
+    FBackgroundRectangle.XRadius := 0;
+  end;
+
+  FBackgroundRectangle.CornerType := TCornerType.Round;
+end;
+
+procedure TControlDecorator.SetRoundYRadius(const AYRadius: Single);
+begin
+  if AYRadius > 0 then
+  begin
+    FBackgroundRectangle.Corners := [
+      TCorner.TopLeft,
+      TCorner.TopRight,
+      TCorner.BottomLeft,
+      TCorner.BottomRight];
+
+    FBackgroundRectangle.YRadius := AYRadius;
+  end
+  else
+  begin
+    FBackgroundRectangle.Corners := [];
+    FBackgroundRectangle.YRadius := 0;
+  end;
+
+  FBackgroundRectangle.CornerType := TCornerType.Round;
 end;
 
 procedure TControlDecorator.Apply;
