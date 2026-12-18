@@ -1,9 +1,9 @@
-﻿unit TimeCalcUnit;
+﻿unit TimeCalcTools;
 
 interface
 
 type
-  TTimeCalc = class
+  TTimeCalcTools = class
   strict private
     const
       SecondsPerHour = 3600;
@@ -31,7 +31,7 @@ uses
   System.SysUtils,
   System.DateUtils;
 
-class function TTimeCalc.TimeToSeconds(const ATime: TTime): Integer;
+class function TTimeCalcTools.TimeToSeconds(const ATime: TTime): Integer;
 var
   Hours: Word;
   Minutes: Word;
@@ -45,7 +45,7 @@ begin
     Seconds;
 end;
 
-class function TTimeCalc.CalcTime(
+class function TTimeCalcTools.CalcTime(
   const ACurrentTime: TTime;
   const APartTime: TTime;
   const AOperator: Boolean): TTime;
@@ -89,7 +89,7 @@ begin
   Result := EncodeTime(Hours, Minutes, Seconds, 0);
 end;
 
-class function TTimeCalc.CalcDateTime(
+class function TTimeCalcTools.CalcDateTime(
   const ADateTime: TDateTime;
   const ADelta: TTime;
   const AAdd: Boolean): TDateTime;

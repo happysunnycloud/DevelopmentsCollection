@@ -1,0 +1,267 @@
+object MainForm: TMainForm
+  Left = 0
+  Top = 0
+  Caption = 'MainForm'
+  ClientHeight = 533
+  ClientWidth = 502
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object Label1: TLabel
+    Position.X = 16.000000000000000000
+    Position.Y = 12.000000000000000000
+    Text = 'Base time'
+    TabOrder = 0
+    object Label5: TLabel
+      Position.X = -4.000000000000000000
+      Position.Y = 79.000000000000000000
+      Text = 'Current time'
+      TabOrder = 0
+    end
+  end
+  object BaseHHEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 13
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 12.000000000000000000
+    Position.Y = 37.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = BaseHHEditMouseWheel
+  end
+  object BaseHLEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 14
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 64.000000000000000000
+    Position.Y = 37.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = BaseHLEditMouseWheel
+  end
+  object Label2: TLabel
+    StyledSettings = [Family, Style, FontColor]
+    Position.X = 118.000000000000000000
+    Position.Y = 41.000000000000000000
+    Size.Width = 25.000000000000000000
+    Size.Height = 26.000000000000000000
+    Size.PlatformDefault = False
+    TextSettings.Font.Size = 24.000000000000000000
+    Text = ':'
+    TabOrder = 15
+  end
+  object BaseMLEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 6
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 188.000000000000000000
+    Position.Y = 37.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = BaseMLEditMouseWheel
+  end
+  object BaseMHEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 4
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 134.000000000000000000
+    Position.Y = 37.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = BaseMHEditMouseWheel
+  end
+  object ValueTimeLabel: TLabel
+    Position.X = 12.000000000000000000
+    Position.Y = 170.000000000000000000
+    Text = 'Part time'
+    TabOrder = 16
+  end
+  object PartHHEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 7
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 12.000000000000000000
+    Position.Y = 202.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = PartHHEditMouseWheel
+  end
+  object PartHLEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 8
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 64.000000000000000000
+    Position.Y = 202.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = PartHLEditMouseWheel
+  end
+  object Label3: TLabel
+    StyledSettings = [Family, Style, FontColor]
+    Position.X = 118.000000000000000000
+    Position.Y = 206.000000000000000000
+    Size.Width = 25.000000000000000000
+    Size.Height = 26.000000000000000000
+    Size.PlatformDefault = False
+    TextSettings.Font.Size = 24.000000000000000000
+    Text = ':'
+    TabOrder = 9
+  end
+  object PartMHEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 1
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 134.000000000000000000
+    Position.Y = 202.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = PartMHEditMouseWheel
+  end
+  object PartMLEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 2
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 188.000000000000000000
+    Position.Y = 202.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = PartMLEditMouseWheel
+  end
+  object ResultMemo: TMemo
+    Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+    DataDetectorTypes = []
+    Position.X = 16.000000000000000000
+    Position.Y = 268.000000000000000000
+    Size.Width = 469.000000000000000000
+    Size.Height = 256.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 17
+    Viewport.Width = 465.000000000000000000
+    Viewport.Height = 252.000000000000000000
+  end
+  object PlusOperatorButton: TButton
+    StyledSettings = [Family, Style, FontColor]
+    Position.X = 280.000000000000000000
+    Position.Y = 202.000000000000000000
+    Size.Width = 80.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 18
+    Text = '+'
+    TextSettings.Font.Size = 24.000000000000000000
+    TextSettings.Trimming = None
+    OnClick = PlusOperatorButtonClick
+  end
+  object MinusOperatorButton: TButton
+    StyledSettings = [Family, Style, FontColor]
+    Position.X = 368.000000000000000000
+    Position.Y = 202.000000000000000000
+    Size.Width = 80.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 19
+    Text = '-'
+    TextSettings.Font.Size = 24.000000000000000000
+    TextSettings.Trimming = None
+    OnClick = MinusOperatorButtonClick
+  end
+  object CurrentHHEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 10
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 12.000000000000000000
+    Position.Y = 116.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = CurrentHHEditMouseWheel
+  end
+  object CurrentHLEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 11
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 64.000000000000000000
+    Position.Y = 116.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = CurrentHLEditMouseWheel
+  end
+  object Label4: TLabel
+    StyledSettings = [Family, Style, FontColor]
+    Position.X = 118.000000000000000000
+    Position.Y = 120.000000000000000000
+    Size.Width = 25.000000000000000000
+    Size.Height = 26.000000000000000000
+    Size.PlatformDefault = False
+    TextSettings.Font.Size = 24.000000000000000000
+    Text = ':'
+    TabOrder = 12
+  end
+  object CurrentMLEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 5
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 188.000000000000000000
+    Position.Y = 116.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = CurrentMLEditMouseWheel
+  end
+  object CurrentMHEdit: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 3
+    Text = '0'
+    TextSettings.Font.Size = 24.000000000000000000
+    Position.X = 134.000000000000000000
+    Position.Y = 116.000000000000000000
+    Size.Width = 40.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    StyledSettings = [Family, Style, FontColor]
+    OnMouseWheel = CurrentMHEditMouseWheel
+  end
+  object Button1: TButton
+    Position.X = 280.000000000000000000
+    Position.Y = 37.000000000000000000
+    Size.Width = 97.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 20
+    Text = 'Set current time'
+    TextSettings.Trimming = None
+    OnClick = Button1Click
+  end
+end
