@@ -36,7 +36,7 @@ uses
 
 { TEditDecorator  }
 
-class function TEditDecorator .Decorate(
+class function TEditDecorator.Decorate(
   const AControl: TEdit): TEditDecorator ;
 var
   Decorator: TEditDecorator ;
@@ -48,7 +48,7 @@ begin
   if Assigned(Decorator) then
     Exit(Decorator);
 
-  Decorator := TEditDecorator .Create(AControl);
+  Decorator := TEditDecorator.Create(AControl);
   AControl.AddObject(Decorator);
 
   Result := Decorator;
