@@ -24,10 +24,11 @@ type
     destructor Destroy; override;
   end;
 
+  TTemplateList = TThreadList<TSQLTemplate>;
+
   TSQLTEmplates = class
   strict private
-    FAccessCriticalSection: TCriticalSection;
-    FTemplateList: TList<TSQLTemplate>;
+    FTemplateList: TTemplateList;
     FFilePacker: TFilePacker;
 
     procedure InitFromPath(const APath: String);
@@ -133,8 +134,7 @@ constructor TSQLTEmplates.Create(
   const APath: String;
   const ATemplatesKind: TTemplatesKind = tkPath);
 begin
-  FAccessCriticalSection := TCriticalSection.Create;
-  FTemplateList := TList<TSQLTEmplate>.Create;
+  FTemplateList := TTemplateList.Create;
   try
     if ATemplatesKind = tkPath then
       InitFromPath(APath)
@@ -151,15 +151,20 @@ end;
 destructor TSQLTEmplates.Destroy;
 var
   Template: TSQLTEmplate;
+  TemplateList: TList<TSQLTemplate>;
 begin
   if Assigned(FTemplateList) then
   begin
-    for Template in FTemplateList do
-      Template.Free;
+    TemplateList := FTemplateList.LockList;
+    try
+      for Template in TemplateList do
+        Template.Free;
+    finally
+      FTemplateList.UnlockList;
+    end;
   end;
 
   FreeAndNil(FTemplateList);
-  FreeAndNil(FAccessCriticalSection);
   FreeAndNil(FFilePacker);
 
   inherited;
@@ -168,18 +173,19 @@ end;
 function TSQLTEmplates.GetTemplate(const aIdent: String): String;
 var
   Template: TSQLTemplate;
+  TemplateList: TList<TSQLTemplate>;
 begin
   Result := '';
 
-  FAccessCriticalSection.Enter;
+  TemplateList := FTemplateList.LockList;
   try
-    for Template in FTemplateList do
+    for Template in TemplateList do
     begin
       if Template.Ident = aIdent then
         Result := Template.SQL;
     end;
   finally
-    FAccessCriticalSection.Leave;
+    FTemplateList.UnlockList;
   end;
 
   if Length(Trim(Result)) = 0 then
