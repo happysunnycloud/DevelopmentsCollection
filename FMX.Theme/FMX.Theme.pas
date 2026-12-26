@@ -312,15 +312,19 @@ type
     procedure Apply; override;
   end;
 
-  // Контейнер для хранения базовых настроек TPresentedControl
+  // Контейнер для хранения базовых настроек TStyledControl
   TControlSettings = class(TBaseSettings)
   strict private
     FNormalBackgroundColor: TAlphaColor;
     FFocusedBackgroundColor: TAlphaColor;
     FNormalFrameColor: TAlphaColor;
     FFocusedFrameColor: TAlphaColor;
+    FCornerXRadius: Single;
+    FCornerYRadius: Single;
 
     FOnApplyProcRef: TControlSettingsApplyProcRef;
+  protected
+    procedure ApplySettings(const ADecorator: TControlDecorator);
   public
     constructor Create;
 
@@ -334,6 +338,12 @@ type
       read FNormalFrameColor write FNormalFrameColor;
     property FocusedFrameColor: TAlphaColor
       read FFocusedFrameColor write FFocusedFrameColor;
+    property CornerXRadius: Single
+      read FCornerXRadius
+      write FCornerXRadius;
+    property CornerYRadius: Single
+      read FCornerYRadius
+      write FCornerYRadius;
 
     property OnApplyProcRef: TControlSettingsApplyProcRef
       read FOnApplyProcRef write FOnApplyProcRef;
@@ -345,6 +355,9 @@ type
   TButtonSettings = class(TControlSettings)
   strict private
   public
+    procedure DecorateButtons;
+    procedure DecorateButton(const AButton: TButton);
+
     procedure Apply; override;
   end;
 
@@ -352,6 +365,9 @@ type
   TEditSettings = class(TControlSettings)
   strict private
   public
+    procedure DecorateEdits;
+    procedure DecorateEdit(const AEdit: TEdit);
+
     procedure Apply; override;
   end;
 
@@ -425,6 +441,7 @@ uses
   , FMX.Styles
   , FMX.FormExtUnit
   , FMX.Controls.Presentation
+//  , DebugUnit
   ;
 
 var
@@ -949,37 +966,6 @@ begin
   FOnApplyProcRef(Self);
 end;
 
-{ TBaseControlSettings }
-
-//constructor TBaseControlSettings.Create(const AIdent: String);
-//begin
-//  inherited Create(AIdent);
-//
-////  FContainer := nil;
-////  FControlsCollection := TControlsCollection.Create(nil);
-//end;
-//
-//destructor TBaseControlSettings.Destroy;
-//begin
-//  FreeAndNil(FControlsCollection);
-//
-//  inherited Destroy;
-//end;
-
-//procedure TBaseControlSettings.SetContainer(const AFmxObject: TFmxObject);
-//begin
-//  FContainer := AFmxObject;
-//end;
-
-//procedure TBaseControlSettings.CollectObjects;
-//begin
-//  if not Assigned(FContainer) then
-//    Exit;
-//
-//  FControlsCollection.Clear;
-//  FControlsCollection.CollectFrom(FContainer);
-//end;
-
 { TCommonSettings }
 
 constructor TCommonSettings.Create(const AIdent: String);
@@ -1107,6 +1093,21 @@ end;
 
 { TControlSettings }
 
+procedure TControlSettings.ApplySettings(const ADecorator: TControlDecorator);
+var
+  Decorator: TControlDecorator;
+begin
+  Decorator := ADecorator;
+  Decorator.NormalBackgroundColor := NormalBackgroundColor;
+  Decorator.FocusedBackgroundColor := FocusedBackgroundColor;
+  Decorator.NormalFrameColor := NormalFrameColor;
+  Decorator.FocusedFrameColor := FocusedFrameColor;
+  Decorator.CornerXRadius := CornerXRadius;
+  Decorator.CornerYRadius := CornerYRadius;
+
+  CustomTextSettings.ApplyTo(Decorator.Owner as TControl);
+end;
+
 constructor TControlSettings.Create;
 begin
   inherited Create(ClassName);
@@ -1167,11 +1168,11 @@ end;
 
 { TButtonSettings }
 
-procedure TButtonSettings.Apply;
+procedure TButtonSettings.DecorateButtons;
 var
   Control: TControl;
   Button: TButton;
-  Decorator: TControlDecorator;
+  Decorator: TButtonDecorator;
 begin
   if not Assigned(FContainer) then
     Exit;
@@ -1185,28 +1186,103 @@ begin
   begin
     if Control is TButton then
     begin
-      Button := TButton(Control);
-      TControlDecorator.TryGetDecorator(Button, Decorator);
-      if Assigned(Decorator) then
+      Button := Control as TButton;
+      TButtonDecorator.TryGetDecorator(Button, Decorator);
+      if not Assigned(Decorator) then
       begin
-        Decorator.NormalBackgroundColor := NormalBackgroundColor;
-        Decorator.FocusedBackgroundColor := FocusedBackgroundColor;
-        Decorator.NormalFrameColor := NormalFrameColor;
-        Decorator.FocusedFrameColor := FocusedFrameColor;
-
-        CustomTextSettings.ApplyTo(Button);
+        Decorator := TButtonDecorator.Decorate(Button);
+        ApplySettings(Decorator);
       end;
+    end;
+  end;
+end;
+
+procedure TButtonSettings.DecorateButton(const AButton: TButton);
+var
+  Decorator: TButtonDecorator;
+begin
+  TButtonDecorator.TryGetDecorator(AButton, Decorator);
+  if not Assigned(Decorator) then
+  begin
+    Decorator := TButtonDecorator.Decorate(AButton);
+    ApplySettings(Decorator);
+  end;
+end;
+
+procedure TButtonSettings.Apply;
+var
+  Control: TControl;
+  Button: TButton;
+  Decorator: TButtonDecorator;
+begin
+  if not Assigned(FContainer) then
+    Exit;
+
+  CollectObjects;
+
+  if FControlsCollection.Count = 0 then
+    Exit;
+
+  for Control in FControlsCollection do
+  begin
+    if Control is TButton then
+    begin
+      Button := Control as TButton;
+      TButtonDecorator.TryGetDecorator(Button, Decorator);
+      if Assigned(Decorator) then
+        ApplySettings(Decorator);
     end;
   end;
 end;
 
 { TEditSettings }
 
+procedure TEditSettings.DecorateEdits;
+var
+  Control: TControl;
+  Edit: TEdit;
+  Decorator: TEditDecorator;
+begin
+  if not Assigned(FContainer) then
+    Exit;
+
+  CollectObjects;
+
+  if FControlsCollection.Count = 0 then
+    Exit;
+
+  for Control in FControlsCollection do
+  begin
+    if Control is TEdit then
+    begin
+      Edit := Control as TEdit;
+      TEditDecorator.TryGetDecorator(Edit, Decorator);
+      if not Assigned(Decorator) then
+      begin
+        Decorator := TEditDecorator.Decorate(Edit);
+        ApplySettings(Decorator);
+      end;
+    end;
+  end;
+end;
+
+procedure TEditSettings.DecorateEdit(const AEdit: TEdit);
+var
+  Decorator: TEditDecorator;
+begin
+  TEditDecorator.TryGetDecorator(AEdit, Decorator);
+  if not Assigned(Decorator) then
+  begin
+    Decorator := TEditDecorator.Decorate(AEdit);
+    ApplySettings(Decorator);
+  end;
+end;
+
 procedure TEditSettings.Apply;
 var
   Control: TControl;
   Edit: TEdit;
-  Decorator: TControlDecorator;
+  Decorator: TEditDecorator;
 begin
   if not Assigned(FContainer) then
     Exit;
@@ -1221,16 +1297,9 @@ begin
     if Control is TEdit then
     begin
       Edit := TEdit(Control);
-      TControlDecorator.TryGetDecorator(Edit, Decorator);
+      TEditDecorator.TryGetDecorator(Edit, Decorator);
       if Assigned(Decorator) then
-      begin
-        Decorator.NormalBackgroundColor := NormalBackgroundColor;
-        Decorator.FocusedBackgroundColor := FocusedBackgroundColor;
-        Decorator.NormalFrameColor := NormalFrameColor;
-        Decorator.FocusedFrameColor := FocusedFrameColor;
-
-        CustomTextSettings.ApplyTo(Edit);
-      end;
+        ApplySettings(Decorator);
     end;
   end;
 end;
